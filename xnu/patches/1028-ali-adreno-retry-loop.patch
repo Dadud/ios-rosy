@@ -1,20 +1,15 @@
 --- a/bsd/dev/vince_adreno.c
 +++ b/bsd/dev/vince_adreno.c
-@@ -1230,15 +1230,19 @@
- {
- 	uint64_t deadline;
-+	int attempt;
- 
+@@ -1232,9 +1232,18 @@
  	clock_interval_to_deadline(3000, NSEC_PER_MSEC, &deadline);
  	(void)assert_wait_deadline(&adreno_chan, THREAD_UNINT, deadline);
  	thread_block(THREAD_CONTINUE_NULL);
 -	adreno_run();
 -	(void)thread_terminate(current_thread());
 -	thread_block(THREAD_CONTINUE_NULL);
-+	/* ali: the single attempt scrolled off the console and a timing
-+	 * failure was invisible. Retry with the last step printed so the
-+	 * boot panel always shows where the GPU bring-up stands. */
-+	for (attempt = 1;; attempt++) {
++	/* ali: retry with the last step printed so the boot panel shows
++	 * where the GPU bring-up stands instead of scrolling it away */
++	for (int attempt = 1;; attempt++) {
 +		printf("adreno: attempt %d begins (last_step=%u)\n", attempt, last_step);
 +		adreno_run();
 +		printf("adreno: attempt %d done (last_step=%u)%s\n", attempt, last_step,
