@@ -191,6 +191,10 @@ jobs:
         run: |
           mkdir -p out
           cp -R dxb/fakeroot/System/Library/Kernels/. out/ 2>/dev/null || true
+          # symbols: unstripped kernel + dSYM so panics symbolicate on-device
+          cp -R dxb/build/xnu.obj/DEVELOPMENT_ARM64_SWEET/kernel.development.sweet.link out/kernel-link 2>/dev/null || true
+          find dxb/build -name "*.dSYM" -exec cp -R {} out/ \; 2>/dev/null || true
+          find dxb/build -name "*.unstripped" -exec cp {} out/ \; 2>/dev/null || true
           ls -la out
           (cd out && shasum -a 256 kernel.* > SHA256SUMS) || true
 
