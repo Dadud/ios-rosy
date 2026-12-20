@@ -1,6 +1,6 @@
 --- a/bsd/dev/vince_adreno.c
 +++ b/bsd/dev/vince_adreno.c
-@@ -1232,9 +1232,18 @@
+@@ -1232,9 +1232,20 @@
  	clock_interval_to_deadline(3000, NSEC_PER_MSEC, &deadline);
  	(void)assert_wait_deadline(&adreno_chan, THREAD_UNINT, deadline);
  	thread_block(THREAD_CONTINUE_NULL);
@@ -17,7 +17,9 @@
 +		if (vince_gpu_ready()) {
 +			break;
 +		}
-+		IOSleep(5000);
++		clock_interval_to_deadline(5000, NSEC_PER_MSEC, &deadline);
++		(void)assert_wait_deadline(&adreno_chan, THREAD_UNINT, deadline);
++		thread_block(THREAD_CONTINUE_NULL);
 +	}
  }
  
