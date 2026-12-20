@@ -1,0 +1,15 @@
+--- a/iokit/Kernel/arm/SweetFramebuffer.cpp
++++ b/iokit/Kernel/arm/SweetFramebuffer.cpp
+@@ -1740,6 +1740,11 @@
+ void
+ AppleCLCD::fadeStep(const uint8_t *src, uint32_t srcStride, uint32_t step)
+ {
++	IOBufferMemoryDescriptor *origBuf = fFadeOrig;
++	if (origBuf == NULL) {
++		/* the fade source can be released between the caller's check and
++		 * this call (backboardd's frame thread races the vsync timer) */
++		return;
++	}
+ 	uint8_t *orig = (uint8_t *)fFadeOrig->getBytesNoCopy();
+ 	uint8_t *out = backBuffer();
+ 	if (step == 0) {
